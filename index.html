@@ -1,0 +1,1983 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Time is Money - Daily View with Analytics</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #f39c12;
+            --success-color: #27ae60;
+            --warning-color: #e74c3c;
+            --sleep-color: #9b59b6;
+            --light-color: #ecf0f1;
+            --dark-color: #2c3e50;
+            --transition: all 0.3s ease;
+        }
+
+        .theme-gold {
+            --primary-color: #8B4513;
+            --secondary-color: #D4AF37;
+            --accent-color: #FFD700;
+            --success-color: #CD853F;
+            --warning-color: #B8860B;
+            --sleep-color: #DAA520;
+            --light-color: #FFF8DC;
+            --dark-color: #8B4513;
+        }
+
+        .theme-crypto {
+            --primary-color: #1a1a1a;
+            --secondary-color: #00ff88;
+            --accent-color: #ff00ff;
+            --success-color: #00cc66;
+            --warning-color: #ff3366;
+            --sleep-color: #9933ff;
+            --light-color: #2a2a2a;
+            --dark-color: #0a0a0a;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--light-color);
+            color: var(--dark-color);
+            transition: var(--transition);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            border-bottom: 3px solid var(--accent-color);
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .logo {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-icon {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, var(--accent-color), var(--secondary-color));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.5rem;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            background-color: var(--secondary-color);
+            color: white;
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+            box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+        }
+
+        .btn-accent {
+            background-color: var(--accent-color);
+        }
+
+        .current-time {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--accent-color);
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.7));
+            padding: 12px 24px;
+            border-radius: 30px;
+            box-shadow: 0 4px 15px rgba(243, 156, 18, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(243, 156, 18, 0.4); }
+            70% { box-shadow: 0 0 0 12px rgba(243, 156, 18, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(243, 156, 18, 0); }
+        }
+
+        .day-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            overflow: hidden;
+            margin-bottom: 40px;
+            transition: var(--transition);
+        }
+
+        .day-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .day-header::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20"><text x="2" y="15" fill="%23ffffff33" font-size="14">$</text></svg>');
+            opacity: 0.1;
+            pointer-events: none;
+        }
+
+        .day-title {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            position: relative;
+        }
+
+        .day-date {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            font-weight: 500;
+        }
+
+        .daily-total {
+            background-color: rgba(255, 255, 255, 0.2);
+            padding: 10px 20px;
+            border-radius: 30px;
+            display: inline-block;
+            margin-top: 15px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            backdrop-filter: blur(5px);
+        }
+
+        .analytics-section {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            padding: 30px;
+            margin-bottom: 40px;
+        }
+
+        .section-title {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--secondary-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .chart-container {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .chart-row {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+
+        .chart-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            padding: 25px;
+            flex: 1;
+            min-width: 300px;
+            transition: var(--transition);
+        }
+
+        .chart-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .chart-title {
+            font-weight: 600;
+            font-size: 1.2rem;
+            color: var(--primary-color);
+        }
+
+        .chart-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--accent-color);
+        }
+
+        .pie-chart-container, .bar-chart-container {
+            height: 300px;
+            position: relative;
+        }
+
+        .hours-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            padding: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .hours-container {
+                grid-template-columns: 1fr;
+                padding: 20px;
+            }
+        }
+
+        .hour-block {
+            position: relative;
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border: 3px solid #e0e0e0;
+            border-radius: 15px;
+            padding: 25px;
+            cursor: pointer;
+            transition: var(--transition);
+            min-height: 140px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        .hour-block:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            border-color: var(--secondary-color);
+        }
+
+        .hour-block.selected {
+            border-color: var(--accent-color);
+            background: linear-gradient(135deg, #fff3e0, #ffe0b2);
+            box-shadow: 0 0 25px rgba(243, 156, 18, 0.3);
+        }
+
+        .hour-block.current {
+            border-color: var(--accent-color);
+            background: linear-gradient(135deg, #fff8e1, #ffecb3);
+            animation: glow 2s infinite alternate;
+        }
+
+        .hour-block.productive {
+            border-color: var(--success-color);
+            background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+        }
+
+        .hour-block.break {
+            border-color: var(--warning-color);
+            background: linear-gradient(135deg, #ffebee, #ffcdd2);
+        }
+
+        .hour-block.sleep {
+            border-color: var(--sleep-color);
+            background: linear-gradient(135deg, #f5eeff, #e6d8ff);
+        }
+
+        @keyframes glow {
+            from { box-shadow: 0 0 5px rgba(243, 156, 18, 0.5); }
+            to { box-shadow: 0 0 25px rgba(243, 156, 18, 0.8); }
+        }
+
+        .hour-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .hour-time {
+            font-weight: bold;
+            font-size: 1.4rem;
+            color: var(--primary-color);
+        }
+
+        .hour-value {
+            background: linear-gradient(135deg, var(--accent-color), var(--secondary-color));
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            min-width: 80px;
+            text-align: center;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+            transition: var(--transition);
+        }
+
+        .hour-value.editing {
+            animation: pulse 1s infinite;
+            transform: scale(1.05);
+        }
+
+        .hour-content {
+            margin: 15px 0;
+            font-size: 1rem;
+            color: var(--dark-color);
+            line-height: 1.5;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .hour-content-icon {
+            font-size: 1.3rem;
+            min-width: 25px;
+        }
+
+        .money-bar {
+            height: 10px;
+            border-radius: 5px;
+            margin-top: 15px;
+            background: linear-gradient(to right, var(--success-color), var(--accent-color));
+            width: 0%;
+            transition: width 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .money-bar.high-value {
+            background: linear-gradient(to right, var(--success-color), var(--accent-color));
+        }
+
+        .money-bar.medium-value {
+            background: linear-gradient(to right, var(--secondary-color), var(--accent-color));
+        }
+
+        .money-bar.low-value {
+            background: linear-gradient(to right, var(--primary-color), var(--secondary-color));
+        }
+
+        .money-bar.sleep-value {
+            background: linear-gradient(to right, var(--sleep-color), #8e44ad);
+        }
+
+        .money-motif {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 3rem;
+            opacity: 0.08;
+            font-weight: bold;
+            color: var(--accent-color);
+            pointer-events: none;
+            transform: rotate(15deg);
+            z-index: 0;
+        }
+
+        .money-motif-2 {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            font-size: 2rem;
+            opacity: 0.05;
+            font-weight: bold;
+            color: var(--secondary-color);
+            pointer-events: none;
+            transform: rotate(-15deg);
+        }
+
+        .edit-value-form {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            border-radius: 15px;
+            z-index: 10;
+            opacity: 0;
+            pointer-events: none;
+            transition: var(--transition);
+            backdrop-filter: blur(5px);
+        }
+
+        .edit-value-form.active {
+            opacity: 1;
+            pointer-events: all;
+            transform: scale(1);
+        }
+
+        .edit-value-form h3 {
+            margin-bottom: 20px;
+            color: var(--primary-color);
+            font-size: 1.3rem;
+        }
+
+        .value-input-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .currency-symbol {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--accent-color);
+        }
+
+        .value-input {
+            padding: 12px 15px;
+            border: 2px solid var(--secondary-color);
+            border-radius: 8px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            text-align: center;
+            width: 120px;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .value-input:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(243, 156, 18, 0.3);
+        }
+
+        .form-buttons {
+            display: flex;
+            gap: 15px;
+        }
+
+        .form-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .save-btn {
+            background-color: var(--success-color);
+            color: white;
+        }
+
+        .cancel-btn {
+            background-color: var(--warning-color);
+            color: white;
+        }
+
+        .quick-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .quick-action-btn {
+            padding: 8px 15px;
+            border: 2px solid;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: var(--transition);
+            flex: 1;
+            text-align: center;
+            min-width: 80px;
+        }
+
+        .quick-action-btn.productive {
+            border-color: var(--success-color);
+            color: var(--success-color);
+        }
+
+        .quick-action-btn.productive:hover {
+            background-color: var(--success-color);
+            color: white;
+        }
+
+        .quick-action-btn.break {
+            border-color: var(--warning-color);
+            color: var(--warning-color);
+        }
+
+        .quick-action-btn.break:hover {
+            background-color: var(--warning-color);
+            color: white;
+        }
+
+        .quick-action-btn.sleep {
+            border-color: var(--sleep-color);
+            color: var(--sleep-color);
+        }
+
+        .quick-action-btn.sleep:hover {
+            background-color: var(--sleep-color);
+            color: white;
+        }
+
+        .theme-selector {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .theme-option {
+            padding: 10px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .theme-option.active {
+            border-color: var(--accent-color);
+            background: linear-gradient(135deg, var(--accent-color), var(--secondary-color));
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .theme-option:hover:not(.active) {
+            border-color: var(--secondary-color);
+            transform: translateY(-2px);
+        }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+        }
+
+        .legend-color {
+            width: 15px;
+            height: 15px;
+            border-radius: 3px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px 0;
+            color: var(--dark-color);
+            opacity: 0.7;
+            font-size: 0.9rem;
+            border-top: 1px solid rgba(0,0,0,0.1);
+            margin-top: 20px;
+        }
+
+        /* Mobile responsiveness */
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 15px;
+            }
+            
+            header {
+                padding: 15px 0;
+            }
+            
+            .logo {
+                font-size: 1.5rem;
+            }
+            
+            .logo-icon {
+                width: 35px;
+                height: 35px;
+                font-size: 1.2rem;
+            }
+            
+            .current-time {
+                font-size: 1.2rem;
+                padding: 10px 15px;
+            }
+            
+            .day-header {
+                padding: 20px 15px;
+            }
+            
+            .day-title {
+                font-size: 2rem;
+            }
+            
+            .day-date {
+                font-size: 1rem;
+            }
+            
+            .hours-container {
+                padding: 20px 15px;
+                gap: 20px;
+            }
+            
+            .hour-block {
+                padding: 20px;
+                min-height: 120px;
+            }
+            
+            .hour-time {
+                font-size: 1.2rem;
+            }
+            
+            .hour-value {
+                font-size: 1.1rem;
+                padding: 6px 12px;
+                min-width: 70px;
+            }
+            
+            .money-motif {
+                font-size: 2.5rem;
+                top: 15px;
+                right: 15px;
+            }
+            
+            .money-motif-2 {
+                font-size: 1.5rem;
+                bottom: 15px;
+                left: 15px;
+            }
+            
+            .value-input {
+                font-size: 1.3rem;
+                width: 100px;
+            }
+            
+            .chart-row {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .chart-card {
+                min-width: 100%;
+            }
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hour-block {
+            animation: fadeInUp 0.5s ease forwards;
+        }
+
+        .hour-block:nth-child(1) { animation-delay: 0.1s; }
+        .hour-block:nth-child(2) { animation-delay: 0.2s; }
+        .hour-block:nth-child(3) { animation-delay: 0.3s; }
+        .hour-block:nth-child(4) { animation-delay: 0.4s; }
+        .hour-block:nth-child(5) { animation-delay: 0.5s; }
+        .hour-block:nth-child(6) { animation-delay: 0.6s; }
+        .hour-block:nth-child(7) { animation-delay: 0.7s; }
+        .hour-block:nth-child(8) { animation-delay: 0.8s; }
+        .hour-block:nth-child(9) { animation-delay: 0.9s; }
+        .hour-block:nth-child(10) { animation-delay: 1.0s; }
+        .hour-block:nth-child(11) { animation-delay: 1.1s; }
+        .hour-block:nth-child(12) { animation-delay: 1.2s; }
+
+        /* Accessibility */
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        /* Toast notifications */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 3000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toast {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            animation: slideIn 0.3s ease, fadeOut 0.3s ease 2.7s forwards;
+            max-width: 350px;
+            font-weight: 500;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @keyframes fadeOut {
+            from { opacity: 1; }
+            to { opacity: 0; }
+        }
+
+        .toast-success {
+            background: linear-gradient(135deg, var(--success-color), #2ecc71);
+        }
+
+        .toast-info {
+            background: linear-gradient(135deg, var(--secondary-color), #2980b9);
+        }
+    </style>
+</head>
+<body>
+    <div class="toast-container" id="toastContainer"></div>
+
+    <div class="container">
+        <header>
+            <div class="logo">
+                <div class="logo-icon">$</div>
+                <span>Time is Money</span>
+            </div>
+            <div class="controls">
+                <div class="current-time" id="currentTime">
+                    <span id="clock">12:00 PM</span>
+                    <span id="rateDisplay">$50.00/hr</span>
+                </div>
+                <button class="btn btn-accent" id="saveAll">Save All Changes</button>
+            </div>
+        </header>
+
+        <div class="analytics-section">
+            <h2 class="section-title">📊 Today's Time Analytics</h2>
+            <div class="chart-container">
+                <div class="chart-row">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <div class="chart-title">Time Allocation</div>
+                            <div class="chart-value" id="timeAllocationValue">8h / 24h</div>
+                        </div>
+                        <div class="pie-chart-container" id="timeAllocationChart"></div>
+                        <div class="legend">
+                            <div class="legend-item">
+                                <div class="legend-color" style="background-color: var(--success-color);"></div>
+                                <span>Productive</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color" style="background-color: var(--warning-color);"></div>
+                                <span>Break</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color" style="background-color: var(--sleep-color);"></div>
+                                <span>Sleep</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color" style="background-color: var(--secondary-color);"></div>
+                                <span>Regular</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <div class="chart-title">Value Distribution</div>
+                            <div class="chart-value" id="valueDistributionValue">$800.00</div>
+                        </div>
+                        <div class="bar-chart-container" id="valueDistributionChart"></div>
+                        <div class="legend">
+                            <div class="legend-item">
+                                <div class="legend-color" style="background-color: var(--success-color);"></div>
+                                <span>Productive</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color" style="background-color: var(--warning-color);"></div>
+                                <span>Break</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color" style="background-color: var(--sleep-color);"></div>
+                                <span>Sleep</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color" style="background-color: var(--secondary-color);"></div>
+                                <span>Regular</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <div class="chart-title">Hourly Value Trend</div>
+                        <div class="chart-value" id="hourlyTrendValue">Peak: $75.00 at 1:00 PM</div>
+                    </div>
+                    <div class="bar-chart-container" id="hourlyTrendChart"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="day-container">
+            <div class="day-header">
+                <h1 class="day-title" id="dayTitle">Today</h1>
+                <div class="day-date" id="dayDate">Monday, January 1, 2024</div>
+                <div class="daily-total" id="dailyTotal">Total Value: $800.00</div>
+            </div>
+
+            <div class="hours-container" id="hoursContainer">
+                <!-- Hour blocks will be generated here -->
+            </div>
+
+            <div style="padding: 20px 30px; background-color: rgba(0,0,0,0.03);">
+                <h3 style="text-align: center; margin-bottom: 20px; color: var(--primary-color);">Choose Your Theme</h3>
+                <div class="theme-selector">
+                    <div class="theme-option active" data-theme="basic">
+                        💼 Basic
+                    </div>
+                    <div class="theme-option" data-theme="gold">
+                        💰 Gold
+                    </div>
+                    <div class="theme-option" data-theme="crypto">
+                        ₿ Crypto
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>Time is Money Daily Calendar &copy; 2024 | Every minute has value - make yours count</p>
+        </footer>
+    </div>
+
+    <script>
+        class TimeIsMoneyDailyCalendar {
+            constructor() {
+                this.hourlyRate = 50;
+                this.currencySymbol = '$';
+                this.currentTheme = 'basic';
+                this.customValues = {};
+                this.productiveHours = new Set();
+                this.breakHours = new Set();
+                this.sleepHours = new Set();
+                this.selectedBlock = null;
+                
+                // Initialize default sleep hours (12 AM to 7 AM)
+                for (let hour = 0; hour < 7; hour++) {
+                    this.sleepHours.add(`${hour.toString().padStart(2, '0')}:00`);
+                }
+                
+                this.init();
+            }
+
+            init() {
+                this.loadSettings();
+                this.setupEventListeners();
+                this.updateDateTime();
+                this.renderHourBlocks();
+                this.renderCharts();
+                this.startClock();
+            }
+
+            loadSettings() {
+                try {
+                    const savedSettings = localStorage.getItem('timeIsMoneyDailySettings');
+                    if (savedSettings) {
+                        const settings = JSON.parse(savedSettings);
+                        this.hourlyRate = settings.hourlyRate || 50;
+                        this.currencySymbol = settings.currencySymbol || '$';
+                        this.currentTheme = settings.currentTheme || 'basic';
+                        
+                        if (settings.customValues) this.customValues = settings.customValues;
+                        if (settings.productiveHours) this.productiveHours = new Set(settings.productiveHours);
+                        if (settings.breakHours) this.breakHours = new Set(settings.breakHours);
+                        if (settings.sleepHours) this.sleepHours = new Set(settings.sleepHours);
+                        
+                        document.getElementById('rateDisplay').textContent = `${this.currencySymbol}${this.hourlyRate.toFixed(2)}/hr`;
+                    }
+                } catch (error) {
+                    console.error('Error loading settings:', error);
+                }
+                
+                this.applyTheme();
+            }
+
+            saveSettings() {
+                try {
+                    const settings = {
+                        hourlyRate: this.hourlyRate,
+                        currencySymbol: this.currencySymbol,
+                        currentTheme: this.currentTheme,
+                        customValues: this.customValues,
+                        productiveHours: Array.from(this.productiveHours),
+                        breakHours: Array.from(this.breakHours),
+                        sleepHours: Array.from(this.sleepHours)
+                    };
+                    
+                    localStorage.setItem('timeIsMoneyDailySettings', JSON.stringify(settings));
+                    this.showToast('All changes saved successfully!', 'success');
+                    this.calculateDailyTotal();
+                    this.renderCharts();
+                } catch (error) {
+                    console.error('Error saving settings:', error);
+                    this.showToast('Error saving changes', 'error');
+                }
+            }
+
+            applyTheme() {
+                document.body.className = '';
+                document.body.classList.add(`theme-${this.currentTheme}`);
+                
+                // Update theme selector
+                document.querySelectorAll('.theme-option').forEach(option => {
+                    option.classList.remove('active');
+                    if (option.dataset.theme === this.currentTheme) {
+                        option.classList.add('active');
+                    }
+                });
+            }
+
+            setupEventListeners() {
+                // Theme selector
+                document.querySelectorAll('.theme-option').forEach(option => {
+                    option.addEventListener('click', () => {
+                        this.currentTheme = option.dataset.theme;
+                        this.applyTheme();
+                        this.renderCharts();
+                    });
+                });
+
+                // Save all changes
+                document.getElementById('saveAll').addEventListener('click', () => {
+                    this.saveSettings();
+                });
+
+                // Click outside edit form
+                document.addEventListener('click', (e) => {
+                    if (this.selectedBlock && !e.target.closest('.edit-value-form') && !e.target.closest('.hour-value')) {
+                        this.closeEditForm();
+                    }
+                });
+            }
+
+            startClock() {
+                setInterval(() => {
+                    this.updateClock();
+                    this.updateCurrentHourHighlight();
+                }, 1000);
+            }
+
+            updateDateTime() {
+                const now = new Date();
+                
+                // Update day title and date
+                document.getElementById('dayTitle').textContent = 'Today';
+                document.getElementById('dayDate').textContent = now.toLocaleDateString('en-US', { 
+                    weekday: 'long', 
+                    year: 'numeric', 
+                    month: 'long', 
+                    day: 'numeric' 
+                });
+                
+                this.updateClock();
+                this.calculateDailyTotal();
+            }
+
+            updateClock() {
+                const now = new Date();
+                const hours = now.getHours();
+                const minutes = now.getMinutes();
+                const ampm = hours >= 12 ? 'PM' : 'AM';
+                const displayHours = hours % 12 || 12;
+                const displayMinutes = minutes < 10 ? '0' + minutes : minutes;
+                
+                document.getElementById('clock').textContent = `${displayHours}:${displayMinutes} ${ampm}`;
+            }
+
+            updateCurrentHourHighlight() {
+                const now = new Date();
+                const currentHour = now.getHours();
+                
+                // Remove current class from all blocks
+                document.querySelectorAll('.hour-block').forEach(block => {
+                    block.classList.remove('current');
+                });
+                
+                // Add current class to current hour block
+                const currentBlock = document.querySelector(`.hour-block[data-hour="${currentHour}"]`);
+                if (currentBlock) {
+                    currentBlock.classList.add('current');
+                }
+            }
+
+            getHourValue(hour) {
+                const timeKey = `${hour.toString().padStart(2, '0')}:00`;
+                
+                // Return custom value if set
+                if (this.customValues[timeKey] !== undefined) {
+                    return this.customValues[timeKey];
+                }
+                
+                // Adjust value based on activity type
+                if (this.sleepHours.has(timeKey)) {
+                    return 0; // Sleep has no monetary value
+                } else if (this.breakHours.has(timeKey)) {
+                    return this.hourlyRate * 0.3; // 30% value for break time
+                } else if (this.productiveHours.has(timeKey)) {
+                    return this.hourlyRate * 1.5; // 150% value for productive time
+                }
+                
+                return this.hourlyRate;
+            }
+
+            getHourClass(hour) {
+                const timeKey = `${hour.toString().padStart(2, '0')}:00`;
+                let className = '';
+                
+                // Activity type
+                if (this.productiveHours.has(timeKey)) {
+                    className += ' productive';
+                } else if (this.breakHours.has(timeKey)) {
+                    className += ' break';
+                } else if (this.sleepHours.has(timeKey)) {
+                    className += ' sleep';
+                }
+                
+                return className;
+            }
+
+            getValueBarClass(value) {
+                if (value === 0) {
+                    return 'money-bar sleep-value';
+                }
+                
+                const ratio = value / this.hourlyRate;
+                
+                if (ratio >= 1.3) {
+                    return 'money-bar high-value';
+                } else if (ratio >= 0.8) {
+                    return 'money-bar medium-value';
+                } else {
+                    return 'money-bar low-value';
+                }
+            }
+
+            calculateDailyTotal() {
+                let total = 0;
+                for (let hour = 0; hour < 24; hour++) {
+                    total += this.getHourValue(hour);
+                }
+                
+                document.getElementById('dailyTotal').textContent = `Total Value: ${this.currencySymbol}${total.toFixed(2)}`;
+                return total;
+            }
+
+            renderHourBlocks() {
+                const container = document.getElementById('hoursContainer');
+                container.innerHTML = '';
+                
+                // Generate all 24 hours
+                for (let hour = 0; hour < 24; hour++) {
+                    const timeKey = `${hour.toString().padStart(2, '0')}:00`;
+                    const displayHour = hour % 12 || 12;
+                    const ampm = hour >= 12 ? 'PM' : 'AM';
+                    const displayTime = `${displayHour}:00 ${ampm}`;
+                    
+                    const value = this.getHourValue(hour);
+                    const hourClass = this.getHourClass(hour);
+                    const valueBarClass = this.getValueBarClass(value);
+                    
+                    const hourBlock = document.createElement('div');
+                    hourBlock.className = `hour-block${hourClass}`;
+                    hourBlock.dataset.hour = hour;
+                    hourBlock.dataset.time = timeKey;
+                    
+                    // Get appropriate icon based on activity type
+                    let icon = '⏳';
+                    let statusText = this.getHourStatusText(timeKey);
+                    
+                    if (this.productiveHours.has(timeKey)) {
+                        icon = '🚀';
+                    } else if (this.breakHours.has(timeKey)) {
+                        icon = '☕';
+                    } else if (this.sleepHours.has(timeKey)) {
+                        icon = '🌙';
+                    }
+                    
+                    hourBlock.innerHTML = `
+                        <div class="money-motif">${this.currencySymbol}</div>
+                        <div class="money-motif-2">${this.currencySymbol}</div>
+                        <div class="hour-header">
+                            <div class="hour-time">${displayTime}</div>
+                            <div class="hour-value" data-action="edit-value">${this.currencySymbol}${value.toFixed(2)}</div>
+                        </div>
+                        <div class="hour-content">
+                            <span class="hour-content-icon">${icon}</span>
+                            <span class="hour-content-text">${statusText}</span>
+                        </div>
+                        <div class="${valueBarClass}" style="width: ${Math.min(100, (value / this.hourlyRate) * 100)}%;"></div>
+                        <div class="quick-actions">
+                            <div class="quick-action-btn productive" data-action="mark-productive">🚀 Productive</div>
+                            <div class="quick-action-btn break" data-action="mark-break">☕ Break</div>
+                            <div class="quick-action-btn sleep" data-action="mark-sleep">🌙 Sleep</div>
+                        </div>
+                        <div class="edit-value-form">
+                            <h3>Edit Time Value</h3>
+                            <div class="value-input-container">
+                                <span class="currency-symbol">${this.currencySymbol}</span>
+                                <input type="number" class="value-input" value="${value.toFixed(2)}" min="0" step="0.01">
+                            </div>
+                            <div class="form-buttons">
+                                <button class="form-btn save-btn" data-action="save-value">Save</button>
+                                <button class="form-btn cancel-btn" data-action="cancel-edit">Cancel</button>
+                            </div>
+                        </div>
+                    `;
+                    
+                    // Add event listeners
+                    this.addHourBlockEventListeners(hourBlock);
+                    
+                    container.appendChild(hourBlock);
+                    
+                    // Animate the money bar after a small delay
+                    setTimeout(() => {
+                        const moneyBar = hourBlock.querySelector('.money-bar');
+                        moneyBar.style.width = `${Math.min(100, (value / this.hourlyRate) * 100)}%`;
+                    }, 100);
+                }
+            }
+
+            getHourStatusText(timeKey) {
+                if (this.productiveHours.has(timeKey)) {
+                    return 'High-value productive time';
+                } else if (this.breakHours.has(timeKey)) {
+                    return 'Low-value break time';
+                } else if (this.sleepHours.has(timeKey)) {
+                    return 'Rest time (no value)';
+                } else {
+                    return 'Regular time value';
+                }
+            }
+
+            addHourBlockEventListeners(block) {
+                // Edit value click
+                const editValueBtn = block.querySelector('[data-action="edit-value"]');
+                editValueBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    this.openEditForm(block);
+                });
+                
+                // Quick action buttons
+                block.querySelector('[data-action="mark-productive"]').addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    this.markAsProductive(block);
+                });
+                
+                block.querySelector('[data-action="mark-break"]').addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    this.markAsBreak(block);
+                });
+                
+                block.querySelector('[data-action="mark-sleep"]').addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    this.markAsSleep(block);
+                });
+                
+                // Form buttons
+                block.querySelector('[data-action="save-value"]').addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    this.saveValue(block);
+                });
+                
+                block.querySelector('[data-action="cancel-edit"]').addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    this.closeEditForm();
+                });
+                
+                // Enter key to save in input
+                const input = block.querySelector('.value-input');
+                input.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        this.saveValue(block);
+                    }
+                });
+            }
+
+            openEditForm(block) {
+                // Close any other open form
+                this.closeEditForm();
+                
+                this.selectedBlock = block;
+                const form = block.querySelector('.edit-value-form');
+                const input = block.querySelector('.value-input');
+                
+                form.classList.add('active');
+                block.querySelector('.hour-value').classList.add('editing');
+                input.focus();
+                input.select();
+            }
+
+            closeEditForm() {
+                if (this.selectedBlock) {
+                    const form = this.selectedBlock.querySelector('.edit-value-form');
+                    const valueDisplay = this.selectedBlock.querySelector('.hour-value');
+                    
+                    form.classList.remove('active');
+                    valueDisplay.classList.remove('editing');
+                    this.selectedBlock = null;
+                }
+            }
+
+            saveValue(block) {
+                const hour = block.dataset.hour;
+                const timeKey = block.dataset.time;
+                const input = block.querySelector('.value-input');
+                const newValue = parseFloat(input.value);
+                
+                if (!isNaN(newValue) && newValue >= 0) {
+                    this.customValues[timeKey] = newValue;
+                    
+                    // Update display
+                    const valueDisplay = block.querySelector('.hour-value');
+                    valueDisplay.textContent = `${this.currencySymbol}${newValue.toFixed(2)}`;
+                    
+                    // Update status text
+                    const statusText = block.querySelector('.hour-content-text');
+                    statusText.textContent = this.getHourStatusText(timeKey);
+                    
+                    // Update money bar
+                    const moneyBar = block.querySelector('.money-bar');
+                    moneyBar.className = `money-bar ${this.getValueBarClass(newValue)}`;
+                    moneyBar.style.width = '0%';
+                    setTimeout(() => {
+                        moneyBar.style.width = `${Math.min(100, (newValue / this.hourlyRate) * 100)}%`;
+                    }, 50);
+                    
+                    // Remove from productive/break/sleep sets since we're setting a custom value
+                    this.productiveHours.delete(timeKey);
+                    this.breakHours.delete(timeKey);
+                    this.sleepHours.delete(timeKey);
+                    
+                    this.closeEditForm();
+                    this.calculateDailyTotal();
+                    this.renderCharts();
+                    this.showToast(`Value for ${block.querySelector('.hour-time').textContent} updated!`, 'info');
+                } else {
+                    this.showToast('Please enter a valid number', 'error');
+                }
+            }
+
+            markAsProductive(block) {
+                const timeKey = block.dataset.time;
+                
+                // Remove from other sets
+                this.breakHours.delete(timeKey);
+                this.sleepHours.delete(timeKey);
+                // Add to productive set
+                this.productiveHours.add(timeKey);
+                
+                // Remove custom value if exists
+                delete this.customValues[timeKey];
+                
+                // Update the block
+                this.updateBlockDisplay(block);
+                
+                this.showToast(`Marked as productive time! Value increased by 50%`, 'success');
+                this.calculateDailyTotal();
+                this.renderCharts();
+            }
+
+            markAsBreak(block) {
+                const timeKey = block.dataset.time;
+                
+                // Remove from other sets
+                this.productiveHours.delete(timeKey);
+                this.sleepHours.delete(timeKey);
+                // Add to break set
+                this.breakHours.add(timeKey);
+                
+                // Remove custom value if exists
+                delete this.customValues[timeKey];
+                
+                // Update the block
+                this.updateBlockDisplay(block);
+                
+                this.showToast(`Marked as break time. Value reduced to 30%`, 'info');
+                this.calculateDailyTotal();
+                this.renderCharts();
+            }
+
+            markAsSleep(block) {
+                const timeKey = block.dataset.time;
+                
+                // Remove from other sets
+                this.productiveHours.delete(timeKey);
+                this.breakHours.delete(timeKey);
+                // Add to sleep set
+                this.sleepHours.add(timeKey);
+                
+                // Remove custom value if exists
+                delete this.customValues[timeKey];
+                
+                // Update the block
+                this.updateBlockDisplay(block);
+                
+                this.showToast(`Marked as sleep time. Value set to $0 (rest is important!)`, 'info');
+                this.calculateDailyTotal();
+                this.renderCharts();
+            }
+
+            updateBlockDisplay(block) {
+                const hour = parseInt(block.dataset.hour);
+                const timeKey = block.dataset.time;
+                const value = this.getHourValue(hour);
+                
+                // Update value display
+                const valueDisplay = block.querySelector('.hour-value');
+                valueDisplay.textContent = `${this.currencySymbol}${value.toFixed(2)}`;
+                
+                // Update status text and icon
+                const statusText = block.querySelector('.hour-content-text');
+                statusText.textContent = this.getHourStatusText(timeKey);
+                
+                const icon = block.querySelector('.hour-content-icon');
+                if (this.productiveHours.has(timeKey)) {
+                    icon.textContent = '🚀';
+                } else if (this.breakHours.has(timeKey)) {
+                    icon.textContent = '☕';
+                } else if (this.sleepHours.has(timeKey)) {
+                    icon.textContent = '🌙';
+                } else {
+                    icon.textContent = '⏳';
+                }
+                
+                // Update classes
+                block.className = 'hour-block';
+                const hourClass = this.getHourClass(hour);
+                if (hourClass) {
+                    block.classList.add(...hourClass.trim().split(' '));
+                }
+                
+                // Update money bar
+                const moneyBar = block.querySelector('.money-bar');
+                moneyBar.className = `money-bar ${this.getValueBarClass(value)}`;
+                moneyBar.style.width = '0%';
+                setTimeout(() => {
+                    moneyBar.style.width = `${Math.min(100, (value / this.hourlyRate) * 100)}%`;
+                }, 50);
+            }
+
+            renderCharts() {
+                this.renderTimeAllocationChart();
+                this.renderValueDistributionChart();
+                this.renderHourlyTrendChart();
+            }
+
+            renderTimeAllocationChart() {
+                const container = document.getElementById('timeAllocationChart');
+                container.innerHTML = '';
+                
+                // Calculate time allocation
+                let productiveHours = 0;
+                let breakHours = 0;
+                let sleepHours = 0;
+                let regularHours = 0;
+                
+                for (let hour = 0; hour < 24; hour++) {
+                    const timeKey = `${hour.toString().padStart(2, '0')}:00`;
+                    if (this.productiveHours.has(timeKey)) {
+                        productiveHours++;
+                    } else if (this.breakHours.has(timeKey)) {
+                        breakHours++;
+                    } else if (this.sleepHours.has(timeKey)) {
+                        sleepHours++;
+                    } else {
+                        regularHours++;
+                    }
+                }
+                
+                // Update value display
+                document.getElementById('timeAllocationValue').textContent = `${productiveHours + breakHours + regularHours}h / 24h`;
+                
+                // Create pie chart using SVG
+                const svgSize = 250;
+                const radius = svgSize / 2 - 20;
+                const centerX = svgSize / 2;
+                const centerY = svgSize / 2;
+                
+                const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                svg.setAttribute('width', svgSize);
+                svg.setAttribute('height', svgSize);
+                svg.setAttribute('style', 'display: block; margin: 0 auto;');
+                
+                let startAngle = 0;
+                const totalHours = 24;
+                
+                // Function to create pie slice
+                const createPieSlice = (startAngle, endAngle, color) => {
+                    const startRad = (startAngle * Math.PI) / 180;
+                    const endRad = (endAngle * Math.PI) / 180;
+                    
+                    const startX = centerX + radius * Math.cos(startRad);
+                    const startY = centerY + radius * Math.sin(startRad);
+                    const endX = centerX + radius * Math.cos(endRad);
+                    const endY = centerY + radius * Math.sin(endRad);
+                    
+                    const largeArcFlag = endAngle - startAngle > 180 ? 1 : 0;
+                    
+                    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                    path.setAttribute('d', `M ${centerX} ${centerY} L ${startX} ${startY} A ${radius} ${radius} 0 ${largeArcFlag} 1 ${endX} ${endY} Z`);
+                    path.setAttribute('fill', color);
+                    path.setAttribute('stroke', 'white');
+                    path.setAttribute('stroke-width', '2');
+                    
+                    // Add hover effect
+                    path.addEventListener('mouseover', function() {
+                        this.setAttribute('filter', 'brightness(1.2)');
+                    });
+                    
+                    path.addEventListener('mouseout', function() {
+                        this.setAttribute('filter', 'brightness(1)');
+                    });
+                    
+                    return path;
+                };
+                
+                // Create slices
+                if (productiveHours > 0) {
+                    const endAngle = (productiveHours / totalHours) * 360;
+                    svg.appendChild(createPieSlice(startAngle, startAngle + endAngle, 'var(--success-color)'));
+                    startAngle += endAngle;
+                }
+                
+                if (breakHours > 0) {
+                    const endAngle = (breakHours / totalHours) * 360;
+                    svg.appendChild(createPieSlice(startAngle, startAngle + endAngle, 'var(--warning-color)'));
+                    startAngle += endAngle;
+                }
+                
+                if (sleepHours > 0) {
+                    const endAngle = (sleepHours / totalHours) * 360;
+                    svg.appendChild(createPieSlice(startAngle, startAngle + endAngle, 'var(--sleep-color)'));
+                    startAngle += endAngle;
+                }
+                
+                if (regularHours > 0) {
+                    const endAngle = (regularHours / totalHours) * 360;
+                    svg.appendChild(createPieSlice(startAngle, startAngle + endAngle, 'var(--secondary-color)'));
+                }
+                
+                // Add center circle for better look
+                const centerCircle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                centerCircle.setAttribute('cx', centerX);
+                centerCircle.setAttribute('cy', centerY);
+                centerCircle.setAttribute('r', radius * 0.6);
+                centerCircle.setAttribute('fill', 'white');
+                centerCircle.setAttribute('stroke', '#e0e0e0');
+                centerCircle.setAttribute('stroke-width', '2');
+                svg.appendChild(centerCircle);
+                
+                // Add text in center
+                const textElement = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                textElement.setAttribute('x', centerX);
+                textElement.setAttribute('y', centerY);
+                textElement.setAttribute('text-anchor', 'middle');
+                textElement.setAttribute('dominant-baseline', 'middle');
+                textElement.setAttribute('font-size', '16');
+                textElement.setAttribute('font-weight', 'bold');
+                textElement.setAttribute('fill', 'var(--primary-color)');
+                textElement.textContent = `${24 - sleepHours}/24h`;
+                svg.appendChild(textElement);
+                
+                container.appendChild(svg);
+            }
+
+            renderValueDistributionChart() {
+                const container = document.getElementById('valueDistributionChart');
+                container.innerHTML = '';
+                
+                // Calculate value distribution
+                let productiveValue = 0;
+                let breakValue = 0;
+                let sleepValue = 0;
+                let regularValue = 0;
+                
+                for (let hour = 0; hour < 24; hour++) {
+                    const timeKey = `${hour.toString().padStart(2, '0')}:00`;
+                    const value = this.getHourValue(hour);
+                    
+                    if (this.productiveHours.has(timeKey)) {
+                        productiveValue += value;
+                    } else if (this.breakHours.has(timeKey)) {
+                        breakValue += value;
+                    } else if (this.sleepHours.has(timeKey)) {
+                        sleepValue += value;
+                    } else {
+                        regularValue += value;
+                    }
+                }
+                
+                const totalValue = productiveValue + breakValue + sleepValue + regularValue;
+                document.getElementById('valueDistributionValue').textContent = `${this.currencySymbol}${totalValue.toFixed(2)}`;
+                
+                // Create bar chart using SVG
+                const svgWidth = 400;
+                const svgHeight = 250;
+                const padding = 40;
+                const barWidth = 50;
+                const spacing = 20;
+                
+                const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                svg.setAttribute('width', '100%');
+                svg.setAttribute('height', svgHeight);
+                svg.setAttribute('viewBox', `0 0 ${svgWidth} ${svgHeight}`);
+                svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+                
+                // Find maximum value for scaling
+                const maxValue = Math.max(productiveValue, breakValue, regularValue, 1);
+                const scale = (svgHeight - 2 * padding) / maxValue;
+                
+                // Function to create bar
+                const createBar = (x, value, color, label, valueLabel) => {
+                    const height = value * scale;
+                    const y = svgHeight - padding - height;
+                    
+                    // Bar
+                    const bar = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+                    bar.setAttribute('x', x);
+                    bar.setAttribute('y', y);
+                    bar.setAttribute('width', barWidth);
+                    bar.setAttribute('height', height);
+                    bar.setAttribute('fill', color);
+                    bar.setAttribute('rx', 5);
+                    bar.setAttribute('ry', 5);
+                    
+                    // Add hover effect
+                    bar.addEventListener('mouseover', function() {
+                        this.setAttribute('filter', 'brightness(1.2)');
+                        this.setAttribute('cursor', 'pointer');
+                    });
+                    
+                    bar.addEventListener('mouseout', function() {
+                        this.setAttribute('filter', 'brightness(1)');
+                    });
+                    
+                    // Label
+                    const labelText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                    labelText.setAttribute('x', x + barWidth / 2);
+                    labelText.setAttribute('y', svgHeight - padding + 20);
+                    labelText.setAttribute('text-anchor', 'middle');
+                    labelText.setAttribute('font-size', '12');
+                    labelText.setAttribute('fill', 'var(--dark-color)');
+                    labelText.textContent = label;
+                    
+                    // Value label
+                    const valueText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                    valueText.setAttribute('x', x + barWidth / 2);
+                    valueText.setAttribute('y', y - 10);
+                    valueText.setAttribute('text-anchor', 'middle');
+                    valueText.setAttribute('font-size', '12');
+                    valueText.setAttribute('font-weight', 'bold');
+                    valueText.setAttribute('fill', 'var(--dark-color)');
+                    valueText.textContent = `${this.currencySymbol}${value.toFixed(0)}`;
+                    
+                    svg.appendChild(bar);
+                    svg.appendChild(labelText);
+                    svg.appendChild(valueText);
+                };
+                
+                // Create bars
+                let xPos = padding;
+                if (productiveValue > 0) {
+                    createBar.call(this, xPos, productiveValue, 'var(--success-color)', 'Productive', productiveValue);
+                    xPos += barWidth + spacing;
+                }
+                
+                if (breakValue > 0) {
+                    createBar.call(this, xPos, breakValue, 'var(--warning-color)', 'Break', breakValue);
+                    xPos += barWidth + spacing;
+                }
+                
+                if (regularValue > 0) {
+                    createBar.call(this, xPos, regularValue, 'var(--secondary-color)', 'Regular', regularValue);
+                    xPos += barWidth + spacing;
+                }
+                
+                if (sleepValue >= 0) {
+                    createBar.call(this, xPos, 1, 'var(--sleep-color)', 'Sleep', sleepValue); // Show a small bar for visibility
+                    xPos += barWidth + spacing;
+                }
+                
+                // Add Y-axis
+                const yAxis = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                yAxis.setAttribute('x1', padding / 2);
+                yAxis.setAttribute('y1', padding);
+                yAxis.setAttribute('x2', padding / 2);
+                yAxis.setAttribute('y2', svgHeight - padding);
+                yAxis.setAttribute('stroke', 'var(--dark-color)');
+                yAxis.setAttribute('stroke-width', '2');
+                svg.appendChild(yAxis);
+                
+                // Add Y-axis labels
+                for (let i = 0; i <= 5; i++) {
+                    const value = (maxValue * i) / 5;
+                    const y = svgHeight - padding - (value * scale);
+                    
+                    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                    line.setAttribute('x1', padding / 2 - 5);
+                    line.setAttribute('y1', y);
+                    line.setAttribute('x2', padding / 2 + 5);
+                    line.setAttribute('y2', y);
+                    line.setAttribute('stroke', 'var(--dark-color)');
+                    line.setAttribute('stroke-width', '2');
+                    svg.appendChild(line);
+                    
+                    const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                    text.setAttribute('x', padding / 2 - 10);
+                    text.setAttribute('y', y + 5);
+                    text.setAttribute('text-anchor', 'end');
+                    text.setAttribute('font-size', '10');
+                    text.setAttribute('fill', 'var(--dark-color)');
+                    text.textContent = `${this.currencySymbol}${value.toFixed(0)}`;
+                    svg.appendChild(text);
+                }
+                
+                container.appendChild(svg);
+            }
+
+            renderHourlyTrendChart() {
+                const container = document.getElementById('hourlyTrendChart');
+                container.innerHTML = '';
+                
+                // Get hourly values
+                const hourlyValues = [];
+                let maxValue = 0;
+                let peakValue = 0;
+                let peakHour = 0;
+                
+                for (let hour = 0; hour < 24; hour++) {
+                    const value = this.getHourValue(hour);
+                    hourlyValues.push(value);
+                    if (value > maxValue) maxValue = value;
+                    if (value > peakValue) {
+                        peakValue = value;
+                        peakHour = hour;
+                    }
+                }
+                
+                // Update value display
+                const displayHour = peakHour % 12 || 12;
+                const ampm = peakHour >= 12 ? 'PM' : 'AM';
+                document.getElementById('hourlyTrendValue').textContent = `Peak: ${this.currencySymbol}${peakValue.toFixed(2)} at ${displayHour}:00 ${ampm}`;
+                
+                // Create line chart using SVG
+                const svgWidth = 600;
+                const svgHeight = 250;
+                const padding = 40;
+                
+                const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                svg.setAttribute('width', '100%');
+                svg.setAttribute('height', svgHeight);
+                svg.setAttribute('viewBox', `0 0 ${svgWidth} ${svgHeight}`);
+                svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+                
+                if (maxValue === 0) maxValue = 1;
+                const xScale = (svgWidth - 2 * padding) / 23;
+                const yScale = (svgHeight - 2 * padding) / maxValue;
+                
+                // Create X and Y axes
+                const xAxis = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                xAxis.setAttribute('x1', padding);
+                xAxis.setAttribute('y1', svgHeight - padding);
+                xAxis.setAttribute('x2', svgWidth - padding);
+                xAxis.setAttribute('y2', svgHeight - padding);
+                xAxis.setAttribute('stroke', 'var(--dark-color)');
+                xAxis.setAttribute('stroke-width', '2');
+                svg.appendChild(xAxis);
+                
+                const yAxis = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                yAxis.setAttribute('x1', padding);
+                yAxis.setAttribute('y1', padding);
+                yAxis.setAttribute('x2', padding);
+                yAxis.setAttribute('y2', svgHeight - padding);
+                yAxis.setAttribute('stroke', 'var(--dark-color)');
+                yAxis.setAttribute('stroke-width', '2');
+                svg.appendChild(yAxis);
+                
+                // Add X-axis labels (every 3 hours)
+                for (let hour = 0; hour < 24; hour += 3) {
+                    const x = padding + hour * xScale;
+                    
+                    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                    line.setAttribute('x1', x);
+                    line.setAttribute('y1', svgHeight - padding);
+                    line.setAttribute('x2', x);
+                    line.setAttribute('y2', svgHeight - padding + 5);
+                    line.setAttribute('stroke', 'var(--dark-color)');
+                    line.setAttribute('stroke-width', '2');
+                    svg.appendChild(line);
+                    
+                    const displayHour = hour % 12 || 12;
+                    const ampm = hour >= 12 ? 'PM' : 'AM';
+                    
+                    const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                    text.setAttribute('x', x);
+                    text.setAttribute('y', svgHeight - padding + 20);
+                    text.setAttribute('text-anchor', 'middle');
+                    text.setAttribute('font-size', '10');
+                    text.setAttribute('fill', 'var(--dark-color)');
+                    text.textContent = `${displayHour} ${ampm}`;
+                    svg.appendChild(text);
+                }
+                
+                // Add Y-axis labels
+                for (let i = 0; i <= 5; i++) {
+                    const value = (maxValue * i) / 5;
+                    const y = svgHeight - padding - (value * yScale);
+                    
+                    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                    line.setAttribute('x1', padding - 5);
+                    line.setAttribute('y1', y);
+                    line.setAttribute('x2', padding + 5);
+                    line.setAttribute('y2', y);
+                    line.setAttribute('stroke', 'var(--dark-color)');
+                    line.setAttribute('stroke-width', '2');
+                    svg.appendChild(line);
+                    
+                    const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                    text.setAttribute('x', padding - 10);
+                    text.setAttribute('y', y + 5);
+                    text.setAttribute('text-anchor', 'end');
+                    text.setAttribute('font-size', '10');
+                    text.setAttribute('fill', 'var(--dark-color)');
+                    text.textContent = `${this.currencySymbol}${value.toFixed(0)}`;
+                    svg.appendChild(text);
+                }
+                
+                // Create line path
+                let pathData = '';
+                for (let hour = 0; hour < 24; hour++) {
+                    const x = padding + hour * xScale;
+                    const y = svgHeight - padding - (hourlyValues[hour] * yScale);
+                    
+                    if (hour === 0) {
+                        pathData += `M ${x} ${y}`;
+                    } else {
+                        pathData += ` L ${x} ${y}`;
+                    }
+                }
+                
+                const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                path.setAttribute('d', pathData);
+                path.setAttribute('fill', 'none');
+                path.setAttribute('stroke', 'var(--accent-color)');
+                path.setAttribute('stroke-width', '3');
+                path.setAttribute('stroke-linecap', 'round');
+                path.setAttribute('stroke-linejoin', 'round');
+                
+                // Add gradient
+                const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
+                const gradient = document.createElementNS('http://www.w3.org/2000/svg', 'linearGradient');
+                gradient.setAttribute('id', 'lineGradient');
+                gradient.setAttribute('x1', '0%');
+                gradient.setAttribute('y1', '0%');
+                gradient.setAttribute('x2', '100%');
+                gradient.setAttribute('y2', '0%');
+                
+                const stop1 = document.createElementNS('http://www.w3.org/2000/svg', 'stop');
+                stop1.setAttribute('offset', '0%');
+                stop1.setAttribute('stop-color', 'var(--secondary-color)');
+                
+                const stop2 = document.createElementNS('http://www.w3.org/2000/svg', 'stop');
+                stop2.setAttribute('offset', '100%');
+                stop2.setAttribute('stop-color', 'var(--accent-color)');
+                
+                gradient.appendChild(stop1);
+                gradient.appendChild(stop2);
+                defs.appendChild(gradient);
+                svg.appendChild(defs);
+                
+                path.setAttribute('stroke', 'url(#lineGradient)');
+                
+                // Add area under the line
+                const areaPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                let areaPathData = pathData;
+                areaPathData += ` L ${padding + 23 * xScale} ${svgHeight - padding}`;
+                areaPathData += ` L ${padding} ${svgHeight - padding} Z`;
+                
+                const area = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                area.setAttribute('d', areaPathData);
+                area.setAttribute('fill', 'url(#lineGradient)');
+                area.setAttribute('opacity', '0.2');
+                
+                svg.appendChild(area);
+                svg.appendChild(path);
+                
+                // Add dots for each data point
+                for (let hour = 0; hour < 24; hour++) {
+                    const x = padding + hour * xScale;
+                    const y = svgHeight - padding - (hourlyValues[hour] * yScale);
+                    
+                    // Choose color based on activity type
+                    let dotColor = 'var(--accent-color)';
+                    const timeKey = `${hour.toString().padStart(2, '0')}:00`;
+                    if (this.productiveHours.has(timeKey)) {
+                        dotColor = 'var(--success-color)';
+                    } else if (this.breakHours.has(timeKey)) {
+                        dotColor = 'var(--warning-color)';
+                    } else if (this.sleepHours.has(timeKey)) {
+                        dotColor = 'var(--sleep-color)';
+                    }
+                    
+                    const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                    circle.setAttribute('cx', x);
+                    circle.setAttribute('cy', y);
+                    circle.setAttribute('r', 4);
+                    circle.setAttribute('fill', dotColor);
+                    circle.setAttribute('stroke', 'white');
+                    circle.setAttribute('stroke-width', '2');
+                    
+                    // Add hover effect
+                    circle.addEventListener('mouseover', (e) => {
+                        const tooltip = document.createElement('div');
+                        tooltip.className = 'tooltip';
+                        tooltip.style.position = 'absolute';
+                        tooltip.style.backgroundColor = 'rgba(0,0,0,0.9)';
+                        tooltip.style.color = 'white';
+                        tooltip.style.padding = '8px 12px';
+                        tooltip.style.borderRadius = '6px';
+                        tooltip.style.fontSize = '12px';
+                        tooltip.style.fontWeight = '500';
+                        tooltip.style.boxShadow = '0 2px 10px rgba(0,0,0,0.2)';
+                        tooltip.style.zIndex = '1000';
+                        tooltip.style.pointerEvents = 'none';
+                        
+                        const hourText = `${hour % 12 || 12}:00 ${hour >= 12 ? 'PM' : 'AM'}`;
+                        const valueText = `${this.currencySymbol}${hourlyValues[hour].toFixed(2)}`;
+                        const statusText = this.getHourStatusText(timeKey);
+                        
+                        tooltip.innerHTML = `
+                            <div><strong>${hourText}</strong></div>
+                            <div><strong>${valueText}</strong></div>
+                            <div>${statusText}</div>
+                        `;
+                        
+                        // Position tooltip
+                        const rect = e.currentTarget.getBoundingClientRect();
+                        tooltip.style.left = `${rect.left}px`;
+                        tooltip.style.top = `${rect.top - 40}px`;
+                        
+                        // Add to document
+                        document.body.appendChild(tooltip);
+                        
+                        // Remove tooltip when mouse leaves
+                        circle.addEventListener('mouseleave', () => {
+                            document.body.removeChild(tooltip);
+                        });
+                    });
+                    
+                    circle.addEventListener('mouseout', () => {
+                        // This handles the case where the mouse moves from one dot to another
+                        // We'll remove the tooltip when it leaves the circle
+                        // But we need to keep track of which tooltip belongs to which circle
+                    });
+                    
+                    svg.appendChild(circle);
+                }
+                
+                container.appendChild(svg);
+            }
+
+            showToast(message, type = 'info') {
+                const toastContainer = document.getElementById('toastContainer');
+                const toast = document.createElement('div');
+                toast.className = `toast toast-${type}`;
+                toast.innerHTML = `
+                    <span style="font-size: 1.5rem;">${type === 'success' ? '✅' : 'ℹ️'}</span>
+                    <span>${message}</span>
+                `;
+                
+                toastContainer.appendChild(toast);
+                
+                // Remove after animation completes
+                setTimeout(() => {
+                    toast.remove();
+                }, 3000);
+            }
+        }
+
+        // Initialize the calendar when the page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            window.calendar = new TimeIsMoneyDailyCalendar();
+        });
+    </script>
+</body>
+</html>
